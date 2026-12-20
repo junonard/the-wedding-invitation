@@ -4,6 +4,19 @@ const SLUG = QS.get('e') || 'main'; let EID = null, EV = null;   // which weddin
 const tx = k => (lang === 'am' && S[k + '_am']) || S[k] || '';          // translated field with fallback
 const pick = k => S[k + '_' + lang] || S[k + '_en'] || '';
 const nameHtml = n => { const [a, ...r] = (n || '').trim().split(/\s+/); return `<b>${esc(a || '')}</b><small>${esc(r.join(' '))}</small>`; };
+// Accent colour: keeps the chosen colour, but lifts very dark ones so lines, buttons and text stay readable on the photos
+function setAccent(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return;
+  const n = parseInt(m[1], 16), rgb = [n >> 16, (n >> 8) & 255, n & 255];
+  const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const L = c => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+  const lift = (c, min) => { let t = 0, o = c; while (L(o) < min && t < 1) { t += 0.05; o = c.map(v => Math.round(v + (255 - v) * t)); } return o; };
+  const hx = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+  const fill = lift(rgb, 0.2), text = lift(rgb, 0.45), lf = L(fill);
+  const r = document.documentElement.style;
+  r.setProperty('--ac', hx(fill)); r.setProperty('--ac-text', hx(text)); r.setProperty('--line', hx(text) + '55');
+  r.setProperty('--on-ac', (lf + 0.05) / 0.056 > 1.05 / (lf + 0.05) ? '#0a121f' : '#ffffff');   // dark or white text on accent buttons
+}
 const toast = m => { const e = $('#toast'); e.textContent = m; e.hidden = false; setTimeout(() => (e.hidden = true), 2200); };
 
 function render() {
@@ -11,6 +24,7 @@ function render() {
   $$('.n2').forEach(e => (e.innerHTML = nameHtml(tx('couple_name_2'))));
   $$('[data-f]').forEach(e => (e.textContent = tx(e.dataset.f)));
   $$('[data-l]').forEach(e => (e.textContent = pick(e.dataset.l)));
+  $$('[data-ov]').forEach(e => { const v = S[e.dataset.ov + '_' + lang]; if (v) e.textContent = v; });   // texts edited in the admin
   $('#guestName').textContent = (lang === 'am' && GUEST_AM) || GUEST || t('guest');
   const d = S.wedding_date && new Date(S.wedding_date);
   $$('.date').forEach(e => (e.textContent = S['date_text_' + lang] || (d ? d.toLocaleString(lang === 'am' ? 'am-ET' : 'en-US', { dateStyle: 'full', timeStyle: 'short' }) : '')));
@@ -216,7 +230,7 @@ $$('.pic').forEach(p => {
   S = s.data || {}; const all = p.data || []; photos = all.filter(x => x.section !== 'hero'); heroPics = all.filter(x => x.section === 'hero'); tracks = m.data || [];
   if (EV.status !== 'active') { $('#rsvpForm').hidden = true; $('#rsvpClosed').hidden = false; $('#rsvp > .lead').hidden = true; }   // archived: RSVPs closed
   if (!localStorage.font && S.default_font) setFont(S.default_font);
-  if (S.accent_color) { const r = document.documentElement.style; r.setProperty('--ac', S.accent_color); r.setProperty('--line', S.accent_color + '55'); }
+  setAccent(S.accent_color);
   const cv = S.cover_photo || heroPics[0]?.url;
   if (cv) { const c = $('#coverBg'); c.style.setProperty('--img', `url("${cv}")`); c.style.setProperty('--pos', S.cover_photo_pos || '50% 30%'); c.classList.add('on'); }
   document.body.classList.toggle('fit-cover', S.photo_fit === 'cover');

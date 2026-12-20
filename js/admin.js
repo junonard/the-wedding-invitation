@@ -26,6 +26,7 @@ async function boot() {
   $('#loginPage').hidden = !!data.session; $('#panel').hidden = !data.session;
   if (!data.session) return;
   await loadEvents();
+  $('#who').innerHTML = `<span class="badge ${isSuper ? 'yes' : 'maybe'}">${isSuper ? 'Super admin' : 'Admin'}</span><span>${esc(data.session.user.email || '')}</span>`;
   if (!EID) { $$('.tab').forEach(t => (t.hidden = true)); $('#noev').hidden = false; if (isSuper) $('#t-events').hidden = false, $('#noev').hidden = true, drawEvents(); return; }
   reloadAll();
 }
@@ -129,6 +130,8 @@ const FIELDS = [  // [column, label, type, fullWidth]  (type 'h' = group heading
   ['venue_name', 'Venue name (EN)'], ['venue_name_am', 'Venue name (AM)'],
   ['venue_address', 'Venue address (EN)'], ['venue_address_am', 'Venue address (AM)'],
   ['', 'Welcome', 'h'],
+  ['intro_text_en', 'Intro page line above the names (EN)', 'text', 0, 'You are invited to our wedding'], ['intro_text_am', 'Intro page line above the names (AM)', 'text', 0, 'ወደ ሠርጋችን በክብር ተጋብዘዋል'],
+  ['hero_eyebrow_en', 'Top line of the first section (EN)', 'text', 0, 'Together with our families'], ['hero_eyebrow_am', 'Top line of the first section (AM)', 'text', 0, 'ከቤተሰቦቻችን ጋር'],
   ['hero_title_en', 'Title (EN)'], ['hero_title_am', 'Title (AM)'],
   ['hero_message_en', 'Message (EN)', 'area'], ['hero_message_am', 'Message (AM)', 'area'],
   ['', 'Our story', 'h'], ['story_en', 'Story (EN)', 'area'], ['story_am', 'Story (AM)', 'area'],
@@ -140,12 +143,12 @@ const FIELDS = [  // [column, label, type, fullWidth]  (type 'h' = group heading
   ['', 'Display', 'h'], ['default_font', 'Default font style (guests can switch it)', 'font'], ['accent_color', 'Accent colour', 'color'], ['photo_fit', 'How photos are shown', 'fit'], ['guest_upload', 'Guests can share photos', 'upl'], ['photo_group_link', 'Telegram photo group link (optional)'], ['music_autoplay', 'Start music when the invitation is opened', 'checkbox']
 ];
 const sf = $('#sf');
-sf.innerHTML = FIELDS.map(([n, l, ty, w]) => ty === 'h' ? `<h3 class="grp">${l}</h3>` : `<label${w ? ' class="wide"' : ''}>${l}` + (
+sf.innerHTML = FIELDS.map(([n, l, ty, w, ph]) => ty === 'h' ? `<h3 class="grp">${l}</h3>` : `<label${w ? ' class="wide"' : ''}>${l}` + (
   ty === 'area' ? `<textarea name="${n}" rows="${n.startsWith('schedule') ? 6 : 3}"${n.startsWith('schedule') ? ' placeholder="4:00 PM | Ceremony | Church of St. George"' : ''}></textarea>` :
   ty === 'upl' ? `<select name="${n}"><option value="off">Off</option><option value="guests">Invited guests only (personal link)</option><option value="anyone">Anyone with the link</option></select>` :
   ty === 'fit' ? `<select name="${n}"><option value="contain">Show the whole photo, centred (recommended)</option><option value="cover">Fill the frame (may crop the edges)</option></select>` :
   ty === 'font' ? `<select name="${n}">${Object.entries(FONTS).map(([k, f]) => `<option value="${k}">${f.label}</option>`).join('')}</select>` :
-  `<input name="${n}" type="${ty || 'text'}">`) + '</label>').join('') + '<button class="btn">Save details</button>';
+  `<input name="${n}" type="${ty || 'text'}"${ph ? ` placeholder="${esc(ph)}"` : ''}>`) + '</label>').join('') + '<button class="btn">Save details</button>';
 
 const SCH = ['schedule_en', 'schedule_am'];
 const toLines = a => (a || []).map(x => [x.time, x.title, x.desc || ''].join(' | ')).join('\n');

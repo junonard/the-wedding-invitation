@@ -235,12 +235,14 @@ async function grid(table, el, cols, opts = {}) {
   });
 }
 // ---- Uploads: photos are compressed in the browser; size and count limits are checked here and again in the database ----
-// size: 'big' (hero / intro, up to 450 KB), 'small' (gallery / couple, up to 280 KB); none = a song (5 MB max)
+// size: 'big' (hero / intro, up to 450 KB), 'small' (gallery / couple, up to 280 KB); none = a song (10 MB max)
+// Largest song allowed. The Supabase "music" bucket limit must be at least this big.
+const MAX_SONG_MB = 10;
 async function upload(bucket, original, size) {
   let file = original;
   if (bucket === 'music') {
     if (!/^audio\//.test(file.type)) throw new Error('Please choose an audio file (MP3 or M4A)');
-    if (file.size > 5 * MB) throw new Error(`"${file.name}" is ${(file.size / MB).toFixed(1)} MB — songs must be 5 MB or less`);
+    if (file.size > MAX_SONG_MB * MB) throw new Error(`"${file.name}" is ${(file.size / MB).toFixed(1)} MB — songs must be ${MAX_SONG_MB} MB or less`);
   } else file = await shrinkImage(original, size === 'big' ? 1920 : 1400, size === 'big' ? 450 * 1024 : 280 * 1024);
   const path = `${EID}/${Date.now()}-${file.name.replace(/[^\w.-]/g, '_')}`;
   const { error } = await db.storage.from(bucket).upload(path, file, { cacheControl: '31536000' });

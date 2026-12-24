@@ -21,15 +21,23 @@ const FONTS = {
   classic:  { label: 'Classic',  serif: "'Cormorant Garamond','Noto Serif Ethiopic',serif", sans: "'Jost','Noto Sans Ethiopic',sans-serif", script: "'Pinyon Script',cursive", url: '' },
   romantic: { label: 'Romantic', serif: "'Playfair Display','Abyssinica SIL','Noto Serif Ethiopic',serif", sans: "'Lato','Noto Sans Ethiopic',sans-serif", script: "'Great Vibes',cursive", url: 'family=Playfair+Display:ital,wght@0,400;1,400&family=Lato:wght@300;400;700&family=Great+Vibes' },
   modern:   { label: 'Modern',   serif: "'DM Serif Display','Noto Serif Ethiopic',serif", sans: "'DM Sans','Noto Sans Ethiopic',sans-serif", script: "'Allura',cursive", url: 'family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&family=Allura' },
-  elegant:  { label: 'Elegant',  serif: "'Cinzel','Noto Serif Ethiopic',serif", sans: "'Montserrat','Noto Sans Ethiopic',sans-serif", script: "'Parisienne',cursive", url: 'family=Cinzel:wght@400;600&family=Montserrat:wght@300;400;500&family=Parisienne' }
+  elegant:  { label: 'Elegant',  serif: "'Cinzel','Noto Serif Ethiopic',serif", sans: "'Montserrat','Noto Sans Ethiopic',sans-serif", script: "'Parisienne',cursive", url: 'family=Cinzel:wght@400;600&family=Montserrat:wght@300;400;500&family=Parisienne' },
+  // Added styles: each pairs a Latin typeface with a matching Ethiopic (Amharic) typeface
+  editorial:{ label: 'Editorial', serif: "'Bodoni Moda','Noto Serif Ethiopic',serif", sans: "'Jost','Noto Sans Ethiopic',sans-serif", script: "'Italianno',cursive", url: 'family=Bodoni+Moda:ital,wght@0,400;0,500;1,400;1,500&family=Italianno' },
+  minimal:  { label: 'Minimal',   serif: "'Instrument Serif','Noto Sans Ethiopic',serif", sans: "'Manrope','Noto Sans Ethiopic',sans-serif", script: "'Alex Brush',cursive", url: 'family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500&family=Alex+Brush' },
+  heritage: { label: 'Heritage',  serif: "'Fraunces','Abyssinica SIL','Noto Serif Ethiopic',serif", sans: "'Nunito Sans','Noto Sans Ethiopic',sans-serif", script: "'Dancing Script',cursive", url: 'family=Fraunces:ital,wght@0,300;0,400;1,300;1,400&family=Nunito+Sans:wght@300;400;600&family=Dancing+Script:wght@400;500&family=Abyssinica+SIL' }
 };
 function setTheme(n) {   // used by the admin page only
   document.documentElement.dataset.theme = n; localStorage.theme = n;
   $$('[data-th]').forEach(b => b.classList.toggle('on', b.dataset.th === n));
 }
+function loadFont(n) {   // fetches a style's web fonts once
+  const f = FONTS[n];
+  if (f && f.url && !document.getElementById('f-' + n)) { const l = document.createElement('link'); l.id = 'f-' + n; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?' + f.url + '&display=swap'; document.head.append(l); }
+}
 function setFont(n) {    // used by the invitation (fonts load only when chosen)
   const f = FONTS[n] || FONTS.classic; n = FONTS[n] ? n : 'classic';
-  if (f.url && !document.getElementById('f-' + n)) { const l = document.createElement('link'); l.id = 'f-' + n; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?' + f.url + '&display=swap'; document.head.append(l); }
+  loadFont(n);
   const r = document.documentElement.style; r.setProperty('--serif', f.serif); r.setProperty('--sans', f.sans); r.setProperty('--script', f.script);
   localStorage.font = n; $$('[data-font]').forEach(b => b.classList.toggle('on', b.dataset.font === n));
 }
@@ -46,7 +54,7 @@ function initToolbar(onLang) {
     : '<div class="dots">' + THEMES.map(n => `<button data-th="${n}" aria-label="${n}" style="background:linear-gradient(135deg,${THEME_COLORS[n][0]} 50%,${THEME_COLORS[n][1]} 50%)"></button>`).join('') + '</div>';
   tb.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'fbtn') { $('#fmenu').hidden = !$('#fmenu').hidden; return; }
+    if (b.id === 'fbtn') { $('#fmenu').hidden = !$('#fmenu').hidden; Object.keys(FONTS).forEach(loadFont); return; }   // opening the menu loads the previews
     if (b.dataset.font) { setFont(b.dataset.font); $('#fmenu').hidden = true; }
     if (b.dataset.th) setTheme(b.dataset.th);
     if (b.dataset.lg) { lang = localStorage.lang = b.dataset.lg; applyUI(); onLang && onLang(); }

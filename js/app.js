@@ -75,7 +75,7 @@ function showSlide(i, animate = true) {
   if (animate) { const f = $('#frame'); f.classList.remove('flip'); void f.offsetWidth; f.classList.add('flip'); }
 }
 // ---- Flowers in the corners of every section ----
-$$('section, #cover').forEach(sec => sec.insertAdjacentHTML('beforeend', '<svg class="flora tl" aria-hidden="true"><use href="#floral"/></svg><svg class="flora br" aria-hidden="true"><use href="#floral"/></svg>'));
+$$('section, #cover').forEach(sec => sec.insertAdjacentHTML('beforeend', '<svg class="flora fl-a" aria-hidden="true"><use href="#floral"/></svg><svg class="flora fl-b" aria-hidden="true"><use href="#floral"/></svg>'));
 
 // ---- Photo slider ----
 const rail = $('#rail');

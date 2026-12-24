@@ -145,7 +145,7 @@ input[type=checkbox]{width:auto;align-self:flex-start}
 .pager i{width:7px;height:7px;border-radius:5px;background:#fff7;transition:.6s}.pager i.on{width:22px;background:var(--ac)}
 /* corner flowers */
 .flora{position:absolute;z-index:-1;pointer-events:none;color:var(--ac-text);opacity:.38;width:clamp(150px,26vw,320px);height:clamp(150px,26vw,320px);animation:bloom 2s both}
-.flora.tl{top:0;left:0}.flora.br{bottom:0;right:0;transform:rotate(180deg)}
+.flora.fl-a{top:0;left:0}.flora.fl-b{bottom:0;right:0;transform:rotate(180deg)}
 @keyframes bloom{from{opacity:0}}
 .hero-in .lead{margin-inline:auto}
 /* ===== interactivity polish ===== */
@@ -220,7 +220,7 @@ html.snap :is(button,input,textarea,select,.btn){text-shadow:none}
 .text,.quote,.tl{background:#0a121f99;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:1.5rem 1.8rem}
 .tl{padding:1.2rem 1.6rem}.tl li{border-left:1px solid var(--ac);padding-left:1.2rem;margin-left:.3rem}.tl li::before{left:-4px}
 .eyebrow::before,.eyebrow::after{content:"";display:inline-block;width:26px;height:1px;background:var(--ac);vertical-align:middle;margin:0 .8rem;opacity:.7}
-.flora{opacity:.45;filter:drop-shadow(0 0 6px #0008)}
+.flora{opacity:.6;filter:drop-shadow(0 0 6px #0008)}
 /* font menu (invitation toolbar) */
 .fonts{position:relative}
 #fbtn{font:italic 500 1.05rem var(--serif);background:none;border:0;color:var(--ac-text);cursor:pointer;padding:.15rem .6rem;border-radius:20px;transition:.3s}#fbtn:hover{background:var(--ac);color:var(--on-ac)}
@@ -286,7 +286,7 @@ html.snap :is(button,input,textarea,select,.btn){text-shadow:none}
   .text,.quote,.tl,.rsvp{padding:1.1rem}
   .frame{padding:2.4rem 1.2rem 2.2rem}
   .count div{width:62px}
-  .flora{width:120px;height:120px;opacity:.3}
+  .flora{width:140px;height:140px;opacity:.45}
   #frame{inset:8px}#passBtn{top:8px;left:8px;padding:.45rem .8rem;font-size:.68rem}
   .stats{grid-template-columns:1fr 1fr}
   .wrap{padding:4.2rem .7rem 2rem}.tab{padding:1rem .8rem}

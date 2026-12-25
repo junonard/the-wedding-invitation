@@ -351,3 +351,17 @@ h1,h2,h3,.lead,.big-q{text-wrap:balance}
 /* font menu: the chosen style is easy to see */
 #fmenu{max-height:min(70vh,420px);overflow-y:auto}
 #fmenu button{white-space:nowrap}
+
+/* ===== accent colour picker (admin) ===== */
+.cfield{display:flex;flex-direction:column;gap:.55rem;margin:.6rem 0}
+.clabel{font-size:.85rem;color:var(--mut)}
+.swatches{display:flex;flex-wrap:wrap;gap:.6rem}
+.sw{width:2.4rem;height:2.4rem;border-radius:50%;border:2px solid #ffffff40;background:var(--c);cursor:pointer;padding:0;transition:transform .2s,box-shadow .2s}
+.sw:hover{transform:scale(1.1)}
+.sw.on{box-shadow:0 0 0 3px var(--bg,#0c1b2e),0 0 0 5px var(--c)}
+.crow{display:flex;align-items:center;gap:.7rem}
+.cnat{width:2.8rem;height:2.8rem;padding:0;border:0;background:none;cursor:pointer;flex:none}
+.chex{width:9.5rem;font:500 1rem ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase}
+.chex.bad{border-color:#e07a7a;box-shadow:0 0 0 3px #e07a7a33}
+.cprev{display:inline-flex;align-items:center;justify-content:center;min-width:3.4rem;height:2.6rem;border-radius:999px;background:var(--c,transparent);color:#0c1b2e;font:600 1rem var(--serif,serif);border:1px solid #ffffff33}
+.chint{color:var(--mut);font-size:.78rem}

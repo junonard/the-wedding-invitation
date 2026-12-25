@@ -142,8 +142,23 @@ const FIELDS = [  // [column, label, type, fullWidth]  (type 'h' = group heading
   ['schedule_en', 'Program (EN) — one per line: time | title | description', 'area'], ['schedule_am', 'Program (AM) — one per line: time | title | description', 'area'],
   ['', 'Display', 'h'], ['default_font', 'Default font style (guests can switch it)', 'font'], ['accent_color', 'Accent colour', 'color'], ['photo_fit', 'How photos are shown', 'fit'], ['guest_upload', 'Guests can share photos', 'upl'], ['photo_group_link', 'Telegram photo group link (optional)'], ['music_autoplay', 'Start music when the invitation is opened', 'checkbox']
 ];
+// ---- Accent colour: swatches, a hex box that accepts #D9B56A / D9B56A / #db6, and a visual picker ----
+const SWATCHES = [['Champagne gold', '#D9B56A'], ['Rose gold', '#E8B4A0'], ['Blush pink', '#F4C2C2'], ['Sage green', '#A8C3A0'], ['Dusty lavender', '#C5B3E6'], ['Powder blue', '#A9C7E8']];
+const normHex = v => { let h = String(v || '').trim().replace(/^#/, ''); if (/^[0-9a-f]{3}$/i.test(h)) h = h.replace(/./g, '$&$&'); return /^[0-9a-f]{6}$/i.test(h) ? '#' + h.toLowerCase() : null; };
+const colorField = (n, l) => `<div class="cfield wide"><span class="clabel">${l}</span>
+  <div class="swatches">${SWATCHES.map(([t, c]) => `<button type="button" class="sw" data-c="${c}" style="--c:${c}" title="${t}" aria-label="${t} ${c}"></button>`).join('')}</div>
+  <div class="crow"><input type="color" class="cnat" aria-label="Open colour picker"><input name="${n}" class="chex" type="text" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#D9B56A" aria-label="Hex colour code"><span class="cprev" aria-hidden="true">Aa</span></div>
+  <small class="chint">Type a hex code such as #D9B56A, pick a swatch, or use the picker. Very dark colours are lightened automatically.</small></div>`;
+function syncColor() {
+  const hex = $('.chex', sf), ok = normHex(hex.value);
+  hex.classList.toggle('bad', !!hex.value.trim() && !ok);
+  $('.cprev', sf).style.setProperty('--c', ok || 'transparent');
+  if (ok) $('.cnat', sf).value = ok;
+  $$('.sw', sf).forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === ok));
+}
+const setColor = c => { const h = $('.chex', sf); h.value = c; h.dispatchEvent(new Event('input', { bubbles: true })); };
 const sf = $('#sf');
-sf.innerHTML = FIELDS.map(([n, l, ty, w, ph]) => ty === 'h' ? `<h3 class="grp">${l}</h3>` : `<label${w ? ' class="wide"' : ''}>${l}` + (
+sf.innerHTML = FIELDS.map(([n, l, ty, w, ph]) => ty === 'h' ? `<h3 class="grp">${l}</h3>` : ty === 'color' ? colorField(n, l) : `<label${w ? ' class="wide"' : ''}>${l}` + (
   ty === 'area' ? `<textarea name="${n}" rows="${n.startsWith('schedule') ? 6 : 3}"${n.startsWith('schedule') ? ' placeholder="4:00 PM | Ceremony | Church of St. George"' : ''}></textarea>` :
   ty === 'upl' ? `<select name="${n}"><option value="off">Off</option><option value="guests">Invited guests only (personal link)</option><option value="anyone">Anyone with the link</option></select>` :
   ty === 'fit' ? `<select name="${n}"><option value="contain">Show the whole photo, centred (recommended)</option><option value="cover">Fill the frame (may crop the edges)</option></select>` :
@@ -162,9 +177,13 @@ async function loadSettings() {
     if (!el.name) continue; let v = data[el.name];
     if (SCH.includes(el.name)) v = toLines(v);
     else if (el.name === 'wedding_date' && v) { const d = new Date(v); v = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); }
-    el.type === 'checkbox' ? (el.checked = !!v) : (el.value = v || (el.type === 'color' ? '#d9b56a' : el.tagName === 'SELECT' ? el.options[0].value : ''));
+    el.type === 'checkbox' ? (el.checked = !!v) : (el.value = v || (el.name === 'accent_color' ? '#D9B56A' : el.tagName === 'SELECT' ? el.options[0].value : ''));
   }
+  syncColor();
 }
+sf.addEventListener('input', e => { if (e.target.classList.contains('chex')) syncColor(); });
+sf.addEventListener('click', e => { const b = e.target.closest('.sw'); if (b) setColor(b.dataset.c); });
+sf.addEventListener('input', e => { if (e.target.classList.contains('cnat')) setColor(e.target.value.toUpperCase()); });
 let dirty = false;   // warn before leaving with unsaved details; Ctrl+S saves
 sf.addEventListener('input', () => (dirty = true));
 addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
@@ -176,6 +195,7 @@ sf.onsubmit = async e => {
     if (SCH.includes(el.name)) v = fromLines(v);
     else if (el.name === 'wedding_date') v = v ? new Date(v).toISOString() : null;
     else if (el.name === 'active_theme_index') v = +v;
+    else if (el.name === 'accent_color') { v = normHex(v); if (!v) { toast('Enter the accent colour as a hex code, for example #D9B56A'); return; } }
     o[el.name] = v;
   }
   const { error } = await db.from('settings').update(o).eq('event_id', EID);
@@ -235,15 +255,15 @@ async function grid(table, el, cols, opts = {}) {
   });
 }
 // ---- Uploads: photos are compressed in the browser; size and count limits are checked here and again in the database ----
-// size: 'big' (hero / intro, up to 450 KB), 'small' (gallery / couple, up to 280 KB); none = a song (10 MB max)
+// size: 'big' (hero / intro: up to 2560 px, 1.1 MB), 'small' (gallery / couple: up to 2000 px, 650 KB); none = a song (13 MB max)
 // Largest song allowed. The Supabase "music" bucket limit must be at least this big.
-const MAX_SONG_MB = 10;
+const MAX_SONG_MB = 13;
 async function upload(bucket, original, size) {
   let file = original;
   if (bucket === 'music') {
     if (!/^audio\//.test(file.type)) throw new Error('Please choose an audio file (MP3 or M4A)');
     if (file.size > MAX_SONG_MB * MB) throw new Error(`"${file.name}" is ${(file.size / MB).toFixed(1)} MB — songs must be ${MAX_SONG_MB} MB or less`);
-  } else file = await shrinkImage(original, size === 'big' ? 1920 : 1400, size === 'big' ? 450 * 1024 : 280 * 1024);
+  } else file = await shrinkImage(original, size === 'big' ? 2560 : 2000, size === 'big' ? 1100 * 1024 : 650 * 1024);
   const path = `${EID}/${Date.now()}-${file.name.replace(/[^\w.-]/g, '_')}`;
   const { error } = await db.storage.from(bucket).upload(path, file, { cacheControl: '31536000' });
   if (error) throw error;

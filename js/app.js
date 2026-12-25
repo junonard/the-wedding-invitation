@@ -37,10 +37,11 @@ function render() {
   [1, 2].forEach(n => { const u = S['couple_photo_' + n], el = $('#p' + n), im = $('img', el); el.style.setProperty('--img', u ? `url("${u}")` : 'none'); el.style.setProperty('--pos', S['couple_photo_' + n + '_pos'] || '50% 30%'); im.hidden = !u; if (u) im.src = u; });
   $('#couple').hidden = !(S.couple_photo_1 || S.couple_photo_2);
   const gm = S.guest_upload, canUp = EV?.status === 'active' && (gm === 'anyone' || gm === 'guests'), needLink = gm === 'guests' && !GID;
-  $('#share-photos').hidden = !(canUp || S.photo_group_link);
+  const showGroup = !!(S.photo_group_link && GID);   // the Telegram group link is shown on personal links only
+  $('#share-photos').hidden = !(canUp || showGroup);
   $('#gpPick').hidden = !canUp || needLink; $('#gpNameBox').hidden = !canUp || needLink || !!GID;
   $('#gpMsg').textContent = canUp && needLink ? t('shareNeedLink') : '';
-  const gl = $('#gpGroup'); gl.hidden = !S.photo_group_link; gl.href = S.photo_group_link || '#';
+  const gl = $('#gpGroup'); gl.hidden = !showGroup; gl.href = showGroup ? S.photo_group_link : '#';
   tick(); observe(); buildDots(); calLinks();
 }
 function tick() {
@@ -84,7 +85,7 @@ $('#prev').onclick = () => rail.scrollBy({ left: -step(), behavior: 'smooth' });
 $('#next').onclick = () => rail.scrollBy({ left: step(), behavior: 'smooth' });
 
 // ---- Music ----
-const au = new Audio();
+const au = new Audio(); au.preload = 'none';   // a song downloads only when someone presses play, so it never slows the page
 function load(n) { if (!tracks.length) return; idx = (n + tracks.length) % tracks.length; au.src = tracks[idx].url; $('#mt').textContent = tracks[idx].title; }
 au.onplay = () => { $('#pp').textContent = '❚❚'; $('#player').classList.add('playing'); };
 au.onpause = () => { $('#pp').textContent = '▶'; $('#player').classList.remove('playing'); };

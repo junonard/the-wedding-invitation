@@ -94,7 +94,7 @@ async function shrinkImage(file, max, maxBytes) {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Please use a JPG, PNG or WebP photo');
   if (file.size > 25 * MB) throw new Error('This photo is over 25 MB — please choose a smaller one');
   const bmp = await createImageBitmap(file).catch(() => { throw new Error('This photo could not be read'); });
-  let dim = Math.min(1, max / Math.max(bmp.width, bmp.height)), q = 0.85, blob;
+  let dim = Math.min(1, max / Math.max(bmp.width, bmp.height)), q = 0.9, blob;
   for (let i = 0; i < 14; i++) {
     const c = document.createElement('canvas'); c.width = Math.round(bmp.width * dim); c.height = Math.round(bmp.height * dim);
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);

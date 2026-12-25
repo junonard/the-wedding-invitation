@@ -140,7 +140,7 @@ create trigger music_limit before insert on music_tracks for each row execute fu
 
 -- 7. File rules: size + type limits, and each wedding uploads only into its own folder
 update storage.buckets set file_size_limit = 2097152, allowed_mime_types = array['image/jpeg','image/png','image/webp'] where id = 'photos';
-update storage.buckets set file_size_limit = 10485760, allowed_mime_types = array['audio/mpeg','audio/mp3','audio/mp4','audio/x-m4a','audio/aac','audio/ogg','audio/webm','audio/wav','audio/x-wav'] where id = 'music';
+update storage.buckets set file_size_limit = 13631488, allowed_mime_types = array['audio/mpeg','audio/mp3','audio/mp4','audio/x-m4a','audio/aac','audio/ogg','audio/webm','audio/wav','audio/x-wav'] where id = 'music';
 drop policy if exists "admin manage files" on storage.objects;
 drop policy if exists "managers manage files" on storage.objects;
 create policy "managers manage files" on storage.objects for all to authenticated

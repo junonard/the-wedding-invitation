@@ -365,3 +365,5 @@ h1,h2,h3,.lead,.big-q{text-wrap:balance}
 .chex.bad{border-color:#e07a7a;box-shadow:0 0 0 3px #e07a7a33}
 .cprev{display:inline-flex;align-items:center;justify-content:center;min-width:3.4rem;height:2.6rem;border-radius:999px;background:var(--c,transparent);color:#0c1b2e;font:600 1rem var(--serif,serif);border:1px solid #ffffff33}
 .chint{color:var(--mut);font-size:.78rem}
+
+#gm:disabled,#gp:disabled{opacity:.35;cursor:not-allowed}

@@ -104,8 +104,11 @@ $('#open').onclick = () => {
 
 // ---- RSVP ----
 const gn = $('#gn');
-$('#gm').onclick = () => (gn.value = Math.max(0, +gn.value - 1));
-$('#gp').onclick = () => (gn.value = Math.min(20, +gn.value + 1));
+// An invited guest cannot add more people than the seats they were given
+const seatCap = () => (GID ? GSEATS : 20);
+const syncSeats = () => { gn.max = seatCap(); $('#gm').disabled = +gn.value <= 0; $('#gp').disabled = +gn.value >= seatCap(); };
+$('#gm').onclick = () => { gn.value = Math.max(0, +gn.value - 1); syncSeats(); };
+$('#gp').onclick = () => { gn.value = Math.min(seatCap(), +gn.value + 1); syncSeats(); };
 $('#rsvpForm').onchange = e => { if (e.target.name === 'attending') $('#guestsRow').hidden = e.target.value === 'no'; };
 $('#rsvpForm').onsubmit = async e => {
   e.preventDefault(); const f = new FormData(e.target), btn = $('button.btn', e.target), att = f.get('attending');
@@ -220,6 +223,7 @@ $$('.pic').forEach(p => {
   initToolbar(render);
   if (GUEST) { $('[name=full_name]').value = GUEST; $('#gpName').value = GUEST; }
   if (GID) gn.value = GSEATS;
+  syncSeats();
   const evr = await db.from('events').select('*').eq('slug', SLUG).maybeSingle();
   if (!evr.data) { $('#cover').hidden = true; $('#na').hidden = false; return; }   // unknown or unpublished link
   EV = evr.data; EID = EV.id;

@@ -37,6 +37,7 @@ function render() {
   [1, 2].forEach(n => { const u = S['couple_photo_' + n], el = $('#p' + n), im = $('img', el); el.style.setProperty('--img', u ? `url("${u}")` : 'none'); el.style.setProperty('--pos', S['couple_photo_' + n + '_pos'] || '50% 30%'); im.hidden = !u; if (u) im.src = u; });
   $('#couple').hidden = !(S.couple_photo_1 || S.couple_photo_2);
   const gm = S.guest_upload, canUp = EV?.status === 'active' && (gm === 'anyone' || gm === 'guests'), needLink = gm === 'guests' && !GID;
+  $('#share').hidden = !GID;   // only invited guests (personal link) can share the invitation
   const showGroup = !!(S.photo_group_link && GID);   // the Telegram group link is shown on personal links only
   $('#share-photos').hidden = !(canUp || showGroup);
   $('#gpPick').hidden = !canUp || needLink; $('#gpNameBox').hidden = !canUp || needLink || !!GID;
@@ -109,7 +110,7 @@ $('#rsvpForm').onchange = e => { if (e.target.name === 'attending') $('#guestsRo
 $('#rsvpForm').onsubmit = async e => {
   e.preventDefault(); const f = new FormData(e.target), btn = $('button.btn', e.target), att = f.get('attending');
   btn.disabled = true;
-  const { error } = await db.from('rsvps').insert({ event_id: EID, full_name: f.get('full_name'), attending: att, number_of_guests: att === 'no' ? 0 : +f.get('number_of_guests'), message: f.get('message') });
+  const { error } = await db.from('rsvps').insert({ event_id: EID, guest_id: GID, full_name: f.get('full_name'), attending: att, number_of_guests: att === 'no' ? 0 : +f.get('number_of_guests'), message: f.get('message') });
   btn.disabled = false;
   if (error) return ($('#rsvpMsg').textContent = error.message);
   e.target.hidden = true; $('#done').hidden = false; confetti();
@@ -230,6 +231,7 @@ $$('.pic').forEach(p => {
   [['settings', s], ['photos', p], ['music', m]].forEach(([n, r]) => r.error && console.warn('Supabase', n, r.error.message));
   S = s.data || {}; const all = p.data || []; photos = all.filter(x => x.section !== 'hero'); heroPics = all.filter(x => x.section === 'hero'); tracks = m.data || [];
   if (EV.status !== 'active') { $('#rsvpForm').hidden = true; $('#rsvpClosed').hidden = false; $('#rsvp > .lead').hidden = true; }   // archived: RSVPs closed
+  else if (!GID) { $('#rsvpForm').hidden = true; $('#rsvpNeedLink').hidden = false; $('#rsvp > .lead').hidden = true; }   // general link: only invited guests can reply
   if (!localStorage.font && S.default_font) setFont(S.default_font);
   setAccent(S.accent_color);
   const cv = S.cover_photo || heroPics[0]?.url;

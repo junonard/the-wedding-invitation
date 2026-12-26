@@ -219,6 +219,14 @@ $$('.pic').forEach(p => {
   p.onmouseleave = () => (p.style.transform = '');
 });
 
+// A personal link works only while its guest is still on the guest list.
+// If the check cannot run (no connection, or the database update was not applied yet) the page opens as before.
+async function guestStillInvited() {
+  if (!GID) return true;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(GID)) return false;   // not a real guest id
+  try { const r = await db.rpc('guest_active', { eid: EID, gid: GID }); return r.error ? true : r.data !== false; } catch { return true; }
+}
+
 (async () => {
   initToolbar(render);
   if (GUEST) { $('[name=full_name]').value = GUEST; $('#gpName').value = GUEST; }
@@ -227,11 +235,13 @@ $$('.pic').forEach(p => {
   const evr = await db.from('events').select('*').eq('slug', SLUG).maybeSingle();
   if (!evr.data) { $('#cover').hidden = true; $('#na').hidden = false; return; }   // unknown or unpublished link
   EV = evr.data; EID = EV.id;
-  const [s, p, m] = await Promise.all([
+  const [s, p, m, guestOk] = await Promise.all([
     db.from('settings').select('*').eq('event_id', EID).maybeSingle(),
     db.from('photos').select('*').eq('event_id', EID).order('sort_order').order('created_at'),
-    db.from('music_tracks').select('*').eq('event_id', EID).order('sort_order')
+    db.from('music_tracks').select('*').eq('event_id', EID).order('sort_order'),
+    guestStillInvited()
   ]);
+  if (guestOk === false) { $('#cover').hidden = true; $('#na').hidden = false; return; }   // this guest was removed from the list: the link no longer works
   [['settings', s], ['photos', p], ['music', m]].forEach(([n, r]) => r.error && console.warn('Supabase', n, r.error.message));
   S = s.data || {}; const all = p.data || []; photos = all.filter(x => x.section !== 'hero'); heroPics = all.filter(x => x.section === 'hero'); tracks = m.data || [];
   if (EV.status !== 'active') { $('#rsvpForm').hidden = true; $('#rsvpClosed').hidden = false; $('#rsvp > .lead').hidden = true; }   // archived: RSVPs closed
